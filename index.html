@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrainBuzz - Interactive Quiz App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --success: #4cc9f0;
+            --correct: #4ade80;
+            --wrong: #f87171;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --card-bg: #ffffff;
+            --admin: #9b59b6;
+            --shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo i {
+            font-size: 2.8rem;
+            color: var(--light);
+            background: var(--primary);
+            padding: 15px;
+            border-radius: 50%;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .tagline {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* Card Styling */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 40px;
+            animation: fadeIn 0.6s ease-out;
+            transition: var(--transition);
+        }
+
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 i {
+            color: var(--secondary);
+        }
+
+        /* Home Page */
+        .home-content {
+            text-align: center;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .feature {
+            background: #f8f9ff;
+            border-radius: var(--radius);
+            padding: 25px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+            transition: var(--transition);
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .feature i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .feature h3 {
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .feature p {
+            color: #6c757d;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(67, 97, 238, 0.4);
+        }
+
+        .btn-success {
+            background: var(--correct);
+            box-shadow: 0 4px 12px rgba(76, 201, 240, 0.3);
+        }
+
+        .btn-success:hover {
+            background: #22c55e;
+            box-shadow: 0 6px 16px rgba(76, 201, 240, 0.4);
+        }
+
+        .btn-warning {
+            background: var(--wrong);
+            box-shadow: 0 4px 12px rgba(248, 113, 113, 0.3);
+        }
+
+        .btn-warning:hover {
+            background: #ef4444;
+            box-shadow: 0 6px 16px rgba(248, 113, 113, 0.4);
+        }
+
+        .btn-admin {
+            background: var(--admin);
+            box-shadow: 0 4px 12px rgba(155, 89, 182, 0.3);
+        }
+        .white-clr{
+            color: white;
+        }
+
+        .btn-admin:hover {
+            background: #8e44ad;
+            box-shadow: 0 6px 16px rgba(155, 89, 182, 0.4);
+        }
+
+        /* User Registration Form */
+        .user-registration {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group label i {
+            color: var(--primary);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        /* Quiz Settings */
+        .quiz-settings {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .setting-group label {
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .setting-group label i {
+            color: var(--primary);
+        }
+
+        /* Quiz Page */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: #f8f9ff;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 2px solid #e9ecef;
+        }
+
+        .stat-item i {
+            color: var(--primary);
+        }
+
+        .user-info {
+            background: linear-gradient(135deg, #4cc9f0 0%, #4361ee 100%);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .timer {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .timer.warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            animation: pulse 1s infinite;
+        }
+
+        .timer.danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            animation: pulse 0.5s infinite;
+        }
+
+        /* Question */
+        .question-container {
+            margin-bottom: 40px;
+        }
+
+        .question-number {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .question-text {
+            font-size: 1.6rem;
+            line-height: 1.4;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .question-category {
+            display: inline-block;
+            background: #e9ecef;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+
+        /* Options */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: var(--radius);
+            padding: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.1rem;
+        }
+
+        .option:hover {
+            background: #f1f3ff;
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #e6f7ff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .option.correct {
+            background: #dcfce7;
+            border-color: var(--correct);
+        }
+
+        .option.wrong {
+            background: #fee2e2;
+            border-color: var(--wrong);
+        }
+
+        .option-letter {
+            background: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .option-text {
+            flex-grow: 1;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--success) 100%);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        /* Quiz Navigation */
+        .quiz-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        /* Result Page */
+        .result-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .result-card {
+            background: #f8f9ff;
+            border-radius: var(--radius);
+            padding: 30px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+            transition: var(--transition);
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .result-card.correct .result-value {
+            color: var(--correct);
+        }
+
+        .result-card.wrong .result-value {
+            color: var(--wrong);
+        }
+
+        .result-card.score .result-value {
+            color: var(--primary);
+        }
+
+        .result-card.time .result-value {
+            color: var(--secondary);
+        }
+
+        .result-label {
+            color: #6c757d;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .result-status {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            text-align: center;
+            margin: 30px 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .result-status.pass {
+            background: linear-gradient(135deg, var(--correct) 0%, #22c55e 100%);
+        }
+
+        .result-status.fail {
+            background: linear-gradient(135deg, var(--wrong) 0%, #ef4444 100%);
+        }
+
+        .review-section {
+            margin-top: 40px;
+        }
+
+        .review-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            cursor: pointer;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .review-questions {
+            display: none;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .review-question {
+            background: #f8f9ff;
+            border-radius: var(--radius);
+            padding: 25px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .review-question.correct {
+            border-left-color: var(--correct);
+        }
+
+        .review-question.wrong {
+            border-left-color: var(--wrong);
+        }
+
+        /* Best Score */
+        .best-score {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            text-align: center;
+            margin-top: 30px;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, var(--admin) 0%, #8e44ad 100%);
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            border-left: 4px solid var(--admin);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--admin);
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-weight: 600;
+        }
+
+        .admin-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        /* Admin Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 30px;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #7f8c8d;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab:hover {
+            color: var(--admin);
+        }
+
+        .tab.active {
+            color: var(--admin);
+            border-bottom-color: var(--admin);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* User Records Table */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table th, .table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(46, 204, 113, 0.15);
+            color: #27ae60;
+        }
+
+        .badge-warning {
+            background: rgba(241, 196, 15, 0.15);
+            color: #f39c12;
+        }
+
+        .badge-danger {
+            background: rgba(231, 76, 60, 0.15);
+            color: #c0392b;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 15px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .alert-success {
+            background-color: rgba(46, 204, 113, 0.15);
+            color: #27ae60;
+            border-left: 4px solid var(--correct);
+        }
+
+        .alert-warning {
+            background-color: rgba(241, 196, 15, 0.15);
+            color: #f39c12;
+            border-left: 4px solid #f1c40f;
+        }
+
+        .alert-info {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: #2980b9;
+            border-left: 4px solid var(--primary);
+        }
+
+        .alert-admin {
+            background-color: rgba(155, 89, 182, 0.15);
+            color: #8e44ad;
+            border-left: 4px solid var(--admin);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from { 
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .card {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+            
+            .quiz-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .stats {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .question-text {
+                font-size: 1.3rem;
+            }
+            
+            .result-summary {
+                grid-template-columns: 1fr;
+            }
+            
+            .option {
+                padding: 15px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .admin-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .flex-center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .space-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Exit Button */
+        .exit-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .exit-btn:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 40px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Exit Button -->
+    <button id="exitBtn" class="exit-btn hidden">
+        <i class="fas fa-sign-out-alt"></i> Exit
+    </button>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <h1>BrainBuzz</h1>
+            </div>
+            <p class="tagline">Test Your Knowledge With Interactive Quizzes</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Home Page -->
+            <div id="homePage" class="card home-content">
+                <h2><i class="fas fa-home"></i> Welcome to BrainBuzz!</h2>
+                <p style="font-size: 1.2rem; line-height: 1.6; color: #555; margin-bottom: 30px;">
+                    Challenge yourself with our interactive quizzes. Register with your name and roll number, 
+                    select a category and difficulty level, answer questions against the clock, and see your results!
+                </p>
+                
+                <div class="features">
+                    <div class="feature">
+                        <i class="fas fa-user-plus"></i>
+                        <h3>User Registration</h3>
+                        <p>Register with your name and roll number to track your quiz performance.</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-clock"></i>
+                        <h3>Timed Quizzes</h3>
+                        <p>Test your speed and knowledge with our countdown timer for each question.</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-trophy"></i>
+                        <h3>Track Scores</h3>
+                        <p>Watch your score update in real-time as you answer questions correctly.</p>
+                    </div>
+                </div>
+                
+                <!-- User Registration Form -->
+                <div class="user-registration">
+                    <h3 style="color: var(--primary); margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-user-edit"></i> User Registration
+                    </h3>
+                    
+                    <div class="form-group">
+                        <label for="userName"><i class="fas fa-user"></i> Full Name</label>
+                        <input type="text" id="userName" placeholder="Enter your full name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userRollNo"><i class="fas fa-id-card"></i> Roll Number</label>
+                        <input type="text" id="userRollNo" placeholder="Enter your roll number" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="categorySelect"><i class="fas fa-folder"></i> Select Category</label>
+                        <select id="categorySelect">
+                            <option value="general">General Knowledge</option>
+                            <option value="science">Science</option>
+                            <option value="history">History</option>
+                            <option value="geography">Geography</option>
+                            <option value="programming">Programming</option>
+                            <option value="movies">Movies & TV</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="difficultySelect"><i class="fas fa-signal"></i> Select Difficulty</label>
+                        <select id="difficultySelect">
+                            <option value="easy">Easy (30 seconds per question)</option>
+                            <option value="medium">Medium (25 seconds per question)</option>
+                            <option value="hard">Hard (20 seconds per question)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="alert alert-info" id="registrationAlert" style="display: none;">
+                        <i class="fas fa-info-circle"></i> Please complete all fields to start the quiz.
+                    </div>
+                </div>
+                
+                <div class="flex-center mt-20" style="gap: 20px;">
+                    <button id="startQuizBtn" class="btn">
+                        <i class="fas fa-play"></i> Start Quiz Now
+                    </button>
+                    <button id="adminLoginBtn" class="btn btn-admin">
+                        <i class="fas fa-user-shield"></i> Admin Login
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Page -->
+            <div id="quizPage" class="card hidden">
+                <div class="quiz-header">
+                    <div class="stats">
+                        <div class="user-info">
+                            <i class="fas fa-user"></i>
+                            <span id="displayUserName">User Name</span>
+                            <span style="opacity: 0.8;">|</span>
+                            <span id="displayUserRollNo">Roll No</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-question-circle"></i>
+                            <span>Question: <span id="currentQuestion">1</span>/<span id="totalQuestions">10</span></span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-star"></i>
+                            <span>Score: <span id="currentScore">0</span></span>
+                        </div>
+                    </div>
+                    
+                    <div id="quizTimer" class="timer">
+                        <i class="fas fa-clock"></i>
+                        <span id="timeRemaining">30s</span>
+                    </div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-info">
+                        <span>Progress</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="question-container">
+                    <div class="question-number" id="questionCategory">General Knowledge • Easy</div>
+                    <h2 class="question-text" id="questionText">What is the capital of France?</h2>
+                </div>
+                
+                <div class="options-container" id="optionsContainer">
+                    <!-- Options will be dynamically added here -->
+                </div>
+                
+                <div class="quiz-navigation">
+                    <button id="nextQuestionBtn" class="btn" disabled>
+                        <i class="fas fa-arrow-right"></i> Next Question
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result Page -->
+            <div id="resultPage" class="card hidden">
+                <h2><i class="fas fa-poll"></i> Quiz Results</h2>
+                <p style="font-size: 1.2rem; color: #555; margin-bottom: 30px;">
+                    <i class="fas fa-user"></i> <strong id="resultUserName">User Name</strong> 
+                    (Roll No: <span id="resultUserRollNo">12345</span>) - Here's how you performed:
+                </p>
+                
+                <div class="result-summary">
+                    <div class="result-card score">
+                        <div class="result-value" id="finalScore">0</div>
+                        <div class="result-label">Final Score</div>
+                    </div>
+                    <div class="result-card correct">
+                        <div class="result-value" id="finalCorrect">0</div>
+                        <div class="result-label">Correct Answers</div>
+                    </div>
+                    <div class="result-card wrong">
+                        <div class="result-value" id="finalWrong">0</div>
+                        <div class="result-label">Wrong Answers</div>
+                    </div>
+                    <div class="result-card time">
+                        <div class="result-value" id="timeTaken">0s</div>
+                        <div class="result-label">Time Taken</div>
+                    </div>
+                </div>
+                
+                <div id="resultStatus" class="result-status">
+                    <!-- Pass/Fail status will be shown here -->
+                </div>
+                
+                <div class="best-score" id="bestScoreDisplay">
+                    <i class="fas fa-trophy"></i> Your Personal Best: <span id="bestScoreValue">0</span>
+                </div>
+                
+                <div class="review-section">
+                    <div id="reviewToggle" class="review-toggle">
+                        <i class="fas fa-eye"></i>
+                        <span>Review Your Answers</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    
+                    <div id="reviewQuestions" class="review-questions">
+                        <!-- Review questions will be dynamically added here -->
+                    </div>
+                </div>
+                
+                <div class="flex-center mt-20" style="gap: 20px;">
+                    <button id="restartQuizBtn" class="btn btn-success">
+                        <i class="fas fa-redo"></i> Restart Quiz
+                    </button>
+                    <button id="newQuizBtn" class="btn">
+                        <i class="fas fa-home"></i> New Quiz
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Login Page -->
+            <div id="adminLoginPage" class="card hidden">
+                <h2><i class="fas fa-user-shield"></i> Admin Login</h2>
+                <p style="font-size: 1.2rem; line-height: 1.6; color: #555; margin-bottom: 30px;">
+                    Access the admin panel to create quizzes, manage questions, and view user records.
+                </p>
+                
+                <div class="user-registration">
+                    <div class="form-group">
+                        <label for="adminUsername"><i class="fas fa-user"></i> Admin Username</label>
+                        <input type="text" id="adminUsername" placeholder="Enter admin username">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="adminPassword"><i class="fas fa-lock"></i> Admin Password</label>
+                        <input type="password" id="adminPassword" placeholder="Enter admin password">
+                    </div>
+                    
+                    <div class="alert alert-warning" id="adminLoginAlert" style="display: none;">
+                        <i class="fas fa-exclamation-triangle"></i> Invalid admin credentials. Try: admin / admin123
+                    </div>
+                </div>
+                
+                <div class="flex-center mt-20" style="gap: 20px;">
+                    <button id="adminLoginSubmitBtn" class="btn btn-admin">
+                        <i class="fas fa-sign-in-alt"></i> Login as Admin
+                    </button>
+                    <button id="backToHomeBtn" class="btn">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Panel -->
+            <div id="adminPanel" class="hidden">
+                <div class="admin-header">
+                    <div>
+                        <h2 style="color: white; margin-bottom: 5px;"><i class="fas fa-user-shield"></i> Admin Dashboard</h2>
+                        <p style="color: rgba(255, 255, 255, 0.9);">Manage quizzes, questions, and view user records</p>
+                    </div>
+                    <button id="logoutAdminBtn" class="btn btn-outline" style="background: rgba(255, 255, 255, 0.1); color: white; border-color: rgba(255, 255, 255, 0.3);">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+
+                <!-- Admin Tabs -->
+                <div class="tabs">
+                    <div class="tab active white-clr" data-tab="createQuiz" style="color: white; background-color: black;border-radius: 5px; gap: 10px; margin: 15px;">Create Quiz</div>
+                    <div class="tab white-clr" data-tab="manageQuestions" style="color: white; background-color: black;border-radius: 5px; gap: 10px; margin: 15px;">Manage Questions</div>
+                    <div class="tab white-clr" data-tab="userRecords" style="color: white; background-color: black;border-radius: 5px; gap: 10px;margin: 15px;">User Records</div>
+                </div>
+
+                <!-- Create Quiz Tab -->
+                <div id="createQuizTab" class="tab-content active">
+                    <div class="admin-panel">
+                        <h2><i class="fas fa-plus-circle"></i> Create New Quiz Question</h2>
+                        <p class="mb-20">Add new questions to the quiz database. Minimum 10 questions required per quiz.</p>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <label for="adminCategory">Category *</label>
+                                <select id="adminCategory">
+                                    <option value="general">General Knowledge</option>
+                                    <option value="science">Science</option>
+                                    <option value="history">History</option>
+                                    <option value="geography">Geography</option>
+                                    <option value="programming">Programming</option>
+                                    <option value="movies">Movies & TV</option>
+                                </select>
+                            </div>
+                            <div class="form-col">
+                                <label for="adminDifficulty">Difficulty *</label>
+                                <select id="adminDifficulty">
+                                    <option value="easy">Easy</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="hard">Hard</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="adminQuestion">Question Text *</label>
+                            <textarea id="adminQuestion" rows="3" placeholder="Enter the question" required></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <label for="adminOption1">Option 1 *</label>
+                                <input type="text" id="adminOption1" placeholder="Enter option 1" required>
+                            </div>
+                            <div class="form-col">
+                                <label for="adminOption2">Option 2 *</label>
+                                <input type="text" id="adminOption2" placeholder="Enter option 2" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <label for="adminOption3">Option 3 *</label>
+                                <input type="text" id="adminOption3" placeholder="Enter option 3" required>
+                            </div>
+                            <div class="form-col">
+                                <label for="adminOption4">Option 4 *</label>
+                                <input type="text" id="adminOption4" placeholder="Enter option 4" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <label for="adminCorrectAnswer">Correct Answer *</label>
+                                <select id="adminCorrectAnswer">
+                                    <option value="0">Option 1</option>
+                                    <option value="1">Option 2</option>
+                                    <option value="2">Option 3</option>
+                                    <option value="3">Option 4</option>
+                                </select>
+                            </div>
+                            <div class="form-col">
+                                <label for="adminExplanation">Explanation</label>
+                                <textarea id="adminExplanation" rows="2" placeholder="Explain why this is the correct answer"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="admin-controls">
+                            <button id="addQuestionBtn" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Add Question
+                            </button>
+                            <button id="clearFormBtn" class="btn">
+                                <i class="fas fa-eraser"></i> Clear Form
+                            </button>
+                        </div>
+                        
+                        <div class="alert alert-info mt-20">
+                            <i class="fas fa-info-circle"></i> 
+                            <strong>Note:</strong> A minimum of 10 questions is required for each category and difficulty combination.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manage Questions Tab -->
+                <div id="manageQuestionsTab" class="tab-content">
+                    <div class="admin-panel">
+                        <h2><i class="fas fa-tasks"></i> Manage Quiz Questions</h2>
+                        <p class="mb-20">View, edit, or delete existing quiz questions.</p>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <label for="filterCategory">Filter by Category</label>
+                                <select id="filterCategory">
+                                    <option value="all">All Categories</option>
+                                    <option value="general">General Knowledge</option>
+                                    <option value="science">Science</option>
+                                    <option value="history">History</option>
+                                    <option value="geography">Geography</option>
+                                    <option value="programming">Programming</option>
+                                    <option value="movies">Movies & TV</option>
+                                </select>
+                            </div>
+                            <div class="form-col">
+                                <label for="filterDifficulty">Filter by Difficulty</label>
+                                <select id="filterDifficulty">
+                                    <option value="all">All Difficulties</option>
+                                    <option value="easy">Easy</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="hard">Hard</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="admin-controls">
+                            <button id="filterQuestionsBtn" class="btn">
+                                <i class="fas fa-filter"></i> Filter Questions
+                            </button>
+                            <button id="resetQuestionsBtn" class="btn btn-warning">
+                                <i class="fas fa-undo"></i> Reset All Questions
+                            </button>
+                        </div>
+                        
+                        <h3 style="margin-top: 30px; margin-bottom: 20px;">Current Questions</h3>
+                        <div id="questionsListContainer">
+                            <!-- Questions will be dynamically added here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Records Tab -->
+                <div id="userRecordsTab" class="tab-content">
+                    <div class="admin-panel">
+                        <h2><i class="fas fa-users"></i> User Records</h2>
+                        <p class="mb-20">View quiz performance records for all registered users.</p>
+                        
+                        <div class="admin-stats">
+                            <div class="stat-card">
+                                <div class="stat-value" id="totalUsersStat">0</div>
+                                <div class="stat-label">Total Users</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="totalQuizzesStat">0</div>
+                                <div class="stat-label">Quizzes Taken</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="avgScoreStat">0</div>
+                                <div class="stat-label">Average Score</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="topScoreStat">0</div>
+                                <div class="stat-label">Top Score</div>
+                            </div>
+                        </div>
+                        
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Roll No</th>
+                                    <th>Category</th>
+                                    <th>Difficulty</th>
+                                    <th>Score</th>
+                                    <th>Correct</th>
+                                    <th>Time</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userRecordsTable">
+                                <!-- User records will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                        
+                        <div class="admin-controls">
+                            <button id="exportRecordsBtn" class="btn btn-admin">
+                                <i class="fas fa-file-export"></i> Export Records
+                            </button>
+                            <button id="clearRecordsBtn" class="btn btn-warning">
+                                <i class="fas fa-trash"></i> Clear All Records
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>BrainBuzz &copy; 2023 | Interactive Quiz Application | Frontend Only</p>
+            <p style="margin-top: 10px; font-size: 0.8rem;">
+                <i class="fas fa-code"></i> Built with HTML, CSS, and JavaScript
+            </p>
+        </footer>
+    </div>
+
+    <!-- Modals -->
+    <div id="confirmationModal" class="modal hidden">
+        <div class="modal-content">
+            <h3 id="modalTitle">Confirm Action</h3>
+            <p id="modalMessage">Are you sure you want to perform this action?</p>
+            <div class="modal-buttons">
+                <button id="modalCancelBtn" class="btn btn-outline">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button id="modalConfirmBtn" class="btn btn-danger">
+                    <i class="fas fa-check"></i> Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz Application State
+        const state = {
+            currentPage: 'home',
+            currentUser: null,
+            quizData: [],
+            currentQuestionIndex: 0,
+            score: 0,
+            correctAnswers: 0,
+            wrongAnswers: 0,
+            selectedOption: null,
+            timerInterval: null,
+            timeRemaining: 0,
+            totalTime: 0,
+            userAnswers: [],
+            quizSettings: {
+                category: 'general',
+                difficulty: 'easy'
+            },
+            adminCredentials: {
+                username: 'admin',
+                password: 'admin123'
+            },
+            categories: {
+                general: 'General Knowledge',
+                science: 'Science',
+                history: 'History',
+                geography: 'Geography',
+                programming: 'Programming',
+                movies: 'Movies & TV'
+            },
+            userRecords: []
+        };
+
+        // Modal State
+        let pendingAction = null;
+
+        // Initialize default questions if none exist
+        function initializeDefaultQuestions() {
+            const defaultQuestions = {
+                general: {
+                    easy: [
+                        {
+                            question: "What is the capital of France?",
+                            options: ["Berlin", "Madrid", "Paris", "Rome"],
+                            correct: 2,
+                            explanation: "Paris is the capital and most populous city of France."
+                        },
+                        {
+                            question: "Which planet is known as the Red Planet?",
+                            options: ["Venus", "Mars", "Jupiter", "Saturn"],
+                            correct: 1,
+                            explanation: "Mars is often called the 'Red Planet' due to its reddish appearance."
+                        },
+                        {
+                            question: "What is the largest ocean on Earth?",
+                            options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
+                            correct: 3,
+                            explanation: "The Pacific Ocean is the largest and deepest ocean on Earth."
+                        },
+                        {
+                            question: "Who painted the Mona Lisa?",
+                            options: ["Vincent van Gogh", "Leonardo da Vinci", "Pablo Picasso", "Michelangelo"],
+                            correct: 1,
+                            explanation: "The Mona Lisa was painted by Leonardo da Vinci in the 16th century."
+                        },
+                        {
+                            question: "What is the chemical symbol for gold?",
+                            options: ["Go", "Gd", "Au", "Ag"],
+                            correct: 2,
+                            explanation: "Au is the chemical symbol for gold, derived from the Latin word 'aurum'."
+                        },
+                        {
+                            question: "How many continents are there?",
+                            options: ["5", "6", "7", "8"],
+                            correct: 2,
+                            explanation: "There are 7 continents: Asia, Africa, North America, South America, Antarctica, Europe, and Australia."
+                        },
+                        {
+                            question: "What is the hardest natural substance on Earth?",
+                            options: ["Gold", "Iron", "Diamond", "Platinum"],
+                            correct: 2,
+                            explanation: "Diamond is the hardest known natural material on Earth."
+                        },
+                        {
+                            question: "Which gas do plants absorb from the atmosphere?",
+                            options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"],
+                            correct: 1,
+                            explanation: "Plants absorb carbon dioxide during photosynthesis."
+                        },
+                        {
+                            question: "What is the largest mammal in the world?",
+                            options: ["African Elephant", "Blue Whale", "Giraffe", "Polar Bear"],
+                            correct: 1,
+                            explanation: "The blue whale is the largest mammal, reaching up to 100 feet in length."
+                        },
+                        {
+                            question: "Who wrote 'Romeo and Juliet'?",
+                            options: ["Charles Dickens", "William Shakespeare", "Jane Austen", "Mark Twain"],
+                            correct: 1,
+                            explanation: "'Romeo and Juliet' was written by William Shakespeare."
+                        }
+                    ],
+                    medium: [
+                        {
+                            question: "Which element has the atomic number 1?",
+                            options: ["Helium", "Oxygen", "Hydrogen", "Carbon"],
+                            correct: 2,
+                            explanation: "Hydrogen has atomic number 1, making it the lightest element."
+                        },
+                        {
+                            question: "In which year did World War II end?",
+                            options: ["1943", "1944", "1945", "1946"],
+                            correct: 2,
+                            explanation: "World War II ended in 1945 with the surrender of Germany and Japan."
+                        },
+                        {
+                            question: "What is the smallest country in the world?",
+                            options: ["Monaco", "Vatican City", "San Marino", "Liechtenstein"],
+                            correct: 1,
+                            explanation: "Vatican City is the smallest independent state in the world by area."
+                        }
+                    ],
+                    hard: [
+                        {
+                            question: "Which philosopher said 'I think, therefore I am'?",
+                            options: ["Immanuel Kant", "Friedrich Nietzsche", "René Descartes", "Socrates"],
+                            correct: 2,
+                            explanation: "The phrase 'Cogito, ergo sum' (I think, therefore I am) was coined by René Descartes."
+                        },
+                        {
+                            question: "What is the speed of light in vacuum?",
+                            options: ["299,792 km/s", "300,000 km/s", "299,792,458 m/s", "300,000,000 m/s"],
+                            correct: 2,
+                            explanation: "The speed of light in vacuum is exactly 299,792,458 meters per second."
+                        }
+                    ]
+                }
+            };
+            
+            // Check if we have at least 10 questions for each category/difficulty
+            // If not, use default questions
+            localStorage.setItem('brainbuzz_questions', JSON.stringify(defaultQuestions));
+        }
+
+        // DOM Elements
+        const homePage = document.getElementById('homePage');
+        const quizPage = document.getElementById('quizPage');
+        const resultPage = document.getElementById('resultPage');
+        const adminLoginPage = document.getElementById('adminLoginPage');
+        const adminPanel = document.getElementById('adminPanel');
+        const exitBtn = document.getElementById('exitBtn');
+        const startQuizBtn = document.getElementById('startQuizBtn');
+        const adminLoginBtn = document.getElementById('adminLoginBtn');
+        const adminLoginSubmitBtn = document.getElementById('adminLoginSubmitBtn');
+        const backToHomeBtn = document.getElementById('backToHomeBtn');
+        const logoutAdminBtn = document.getElementById('logoutAdminBtn');
+        const userNameInput = document.getElementById('userName');
+        const userRollNoInput = document.getElementById('userRollNo');
+        const categorySelect = document.getElementById('categorySelect');
+        const difficultySelect = document.getElementById('difficultySelect');
+        const registrationAlert = document.getElementById('registrationAlert');
+        const displayUserName = document.getElementById('displayUserName');
+        const displayUserRollNo = document.getElementById('displayUserRollNo');
+        const currentQuestionEl = document.getElementById('currentQuestion');
+        const totalQuestionsEl = document.getElementById('totalQuestions');
+        const currentScoreEl = document.getElementById('currentScore');
+        const quizTimer = document.getElementById('quizTimer');
+        const timeRemainingEl = document.getElementById('timeRemaining');
+        const questionCategoryEl = document.getElementById('questionCategory');
+        const questionTextEl = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+        const progressFill = document.getElementById('progressFill');
+        const progressPercent = document.getElementById('progressPercent');
+        const finalScoreEl = document.getElementById('finalScore');
+        const finalCorrectEl = document.getElementById('finalCorrect');
+        const finalWrongEl = document.getElementById('finalWrong');
+        const timeTakenEl = document.getElementById('timeTaken');
+        const resultStatus = document.getElementById('resultStatus');
+        const resultUserName = document.getElementById('resultUserName');
+        const resultUserRollNo = document.getElementById('resultUserRollNo');
+        const bestScoreValue = document.getElementById('bestScoreValue');
+        const reviewToggle = document.getElementById('reviewToggle');
+        const reviewQuestions = document.getElementById('reviewQuestions');
+        const restartQuizBtn = document.getElementById('restartQuizBtn');
+        const newQuizBtn = document.getElementById('newQuizBtn');
+        const adminUsernameInput = document.getElementById('adminUsername');
+        const adminPasswordInput = document.getElementById('adminPassword');
+        const adminLoginAlert = document.getElementById('adminLoginAlert');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const addQuestionBtn = document.getElementById('addQuestionBtn');
+        const clearFormBtn = document.getElementById('clearFormBtn');
+        const adminCategory = document.getElementById('adminCategory');
+        const adminDifficulty = document.getElementById('adminDifficulty');
+        const adminQuestion = document.getElementById('adminQuestion');
+        const adminOption1 = document.getElementById('adminOption1');
+        const adminOption2 = document.getElementById('adminOption2');
+        const adminOption3 = document.getElementById('adminOption3');
+        const adminOption4 = document.getElementById('adminOption4');
+        const adminCorrectAnswer = document.getElementById('adminCorrectAnswer');
+        const adminExplanation = document.getElementById('adminExplanation');
+        const filterCategory = document.getElementById('filterCategory');
+        const filterDifficulty = document.getElementById('filterDifficulty');
+        const filterQuestionsBtn = document.getElementById('filterQuestionsBtn');
+        const resetQuestionsBtn = document.getElementById('resetQuestionsBtn');
+        const questionsListContainer = document.getElementById('questionsListContainer');
+        const totalUsersStat = document.getElementById('totalUsersStat');
+        const totalQuizzesStat = document.getElementById('totalQuizzesStat');
+        const avgScoreStat = document.getElementById('avgScoreStat');
+        const topScoreStat = document.getElementById('topScoreStat');
+        const userRecordsTable = document.getElementById('userRecordsTable');
+        const exportRecordsBtn = document.getElementById('exportRecordsBtn');
+        const clearRecordsBtn = document.getElementById('clearRecordsBtn');
+        const confirmationModal = document.getElementById('confirmationModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalCancelBtn = document.getElementById('modalCancelBtn');
+        const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+
+        // Initialize the application
+        function init() {
+            // Load data from localStorage
+            loadFromLocalStorage();
+            
+            // Check if we have at least 10 questions in each category/difficulty
+            checkQuestionCount();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Update admin stats
+            updateAdminStats();
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Navigation buttons
+            startQuizBtn.addEventListener('click', startQuiz);
+            adminLoginBtn.addEventListener('click', showAdminLogin);
+            adminLoginSubmitBtn.addEventListener('click', handleAdminLogin);
+            backToHomeBtn.addEventListener('click', goToHome);
+            logoutAdminBtn.addEventListener('click', logoutAdmin);
+            exitBtn.addEventListener('click', handleExit);
+            
+            // Quiz buttons
+            nextQuestionBtn.addEventListener('click', nextQuestion);
+            restartQuizBtn.addEventListener('click', restartQuiz);
+            newQuizBtn.addEventListener('click', goToHome);
+            reviewToggle.addEventListener('click', toggleReview);
+            
+            // Admin buttons
+            addQuestionBtn.addEventListener('click', addQuestion);
+            clearFormBtn.addEventListener('click', clearAdminForm);
+            filterQuestionsBtn.addEventListener('click', filterQuestions);
+            resetQuestionsBtn.addEventListener('click', resetQuestions);
+            exportRecordsBtn.addEventListener('click', exportRecords);
+            clearRecordsBtn.addEventListener('click', clearRecords);
+            
+            // Tab switching
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            // Modal buttons
+            modalCancelBtn.addEventListener('click', () => {
+                confirmationModal.classList.add('hidden');
+                pendingAction = null;
+            });
+            
+            modalConfirmBtn.addEventListener('click', executePendingAction);
+        }
+
+        // Load data from localStorage
+        function loadFromLocalStorage() {
+            // Load questions
+            const savedQuestions = JSON.parse(localStorage.getItem('brainbuzz_questions'));
+            if (savedQuestions) {
+                state.quizQuestions = savedQuestions;
+            } else {
+                initializeDefaultQuestions();
+                state.quizQuestions = JSON.parse(localStorage.getItem('brainbuzz_questions'));
+            }
+            
+            // Load user records
+            const savedRecords = JSON.parse(localStorage.getItem('brainbuzz_user_records'));
+            if (savedRecords) {
+                state.userRecords = savedRecords;
+            }
+            
+            // Load user's best score
+            const savedBestScore = localStorage.getItem(`brainbuzz_best_score_${state.currentUser ? state.currentUser.rollNo : ''}`) || 0;
+            bestScoreValue.textContent = savedBestScore;
+        }
+
+        // Save data to localStorage
+        function saveToLocalStorage() {
+            // Save questions
+            localStorage.setItem('brainbuzz_questions', JSON.stringify(state.quizQuestions));
+            
+            // Save user records
+            localStorage.setItem('brainbuzz_user_records', JSON.stringify(state.userRecords));
+            
+            // Save user's best score if applicable
+            if (state.currentUser) {
+                const currentBest = parseInt(localStorage.getItem(`brainbuzz_best_score_${state.currentUser.rollNo}`) || 0);
+                if (state.score > currentBest) {
+                    localStorage.setItem(`brainbuzz_best_score_${state.currentUser.rollNo}`, state.score);
+                }
+            }
+        }
+
+        // Check if we have at least 10 questions in each category/difficulty
+        function checkQuestionCount() {
+            let needsDefaults = false;
+            
+            // Check each category
+            for (const category in state.quizQuestions) {
+                for (const difficulty in state.quizQuestions[category]) {
+                    const questions = state.quizQuestions[category][difficulty];
+                    if (!questions || questions.length < 10) {
+                        needsDefaults = true;
+                        break;
+                    }
+                }
+                if (needsDefaults) break;
+            }
+            
+            // If we need defaults, initialize them
+            if (needsDefaults) {
+                initializeDefaultQuestions();
+                state.quizQuestions = JSON.parse(localStorage.getItem('brainbuzz_questions'));
+            }
+        }
+
+        // Show specific page
+        function showPage(page) {
+            // Hide all pages
+            homePage.classList.add('hidden');
+            quizPage.classList.add('hidden');
+            resultPage.classList.add('hidden');
+            adminLoginPage.classList.add('hidden');
+            adminPanel.classList.add('hidden');
+            
+            // Show exit button on quiz and result pages
+            if (page === 'quiz' || page === 'result') {
+                exitBtn.classList.remove('hidden');
+            } else {
+                exitBtn.classList.add('hidden');
+            }
+            
+            // Show the requested page
+            if (page === 'home') {
+                homePage.classList.remove('hidden');
+            } else if (page === 'quiz') {
+                quizPage.classList.remove('hidden');
+            } else if (page === 'result') {
+                resultPage.classList.remove('hidden');
+            } else if (page === 'adminLogin') {
+                adminLoginPage.classList.remove('hidden');
+            } else if (page === 'adminPanel') {
+                adminPanel.classList.remove('hidden');
+            }
+            
+            state.currentPage = page;
+        }
+
+        // Start the quiz
+        function startQuiz() {
+            // Get user information
+            const userName = userNameInput.value.trim();
+            const userRollNo = userRollNoInput.value.trim();
+            
+            // Validate user input
+            if (!userName || !userRollNo) {
+                registrationAlert.textContent = 'Please enter your name and roll number to start the quiz.';
+                registrationAlert.style.display = 'block';
+                return;
+            }
+            
+            // Get selected category and difficulty
+            state.quizSettings.category = categorySelect.value;
+            state.quizSettings.difficulty = difficultySelect.value;
+            
+            // Set current user
+            state.currentUser = {
+                name: userName,
+                rollNo: userRollNo
+            };
+            
+            // Load questions for selected category and difficulty
+            const category = state.quizSettings.category;
+            const difficulty = state.quizSettings.difficulty;
+            
+            if (state.quizQuestions[category] && state.quizQuestions[category][difficulty]) {
+                state.quizData = [...state.quizQuestions[category][difficulty]];
+            } else {
+                // Fallback to general knowledge if category/difficulty not found
+                state.quizData = [...state.quizQuestions.general[difficulty]];
+            }
+            
+            // Check if we have enough questions
+            if (state.quizData.length < 10) {
+                registrationAlert.textContent = `Not enough questions available for ${state.categories[category] || category} - ${difficulty}. Please select another category or difficulty.`;
+                registrationAlert.style.display = 'block';
+                return;
+            }
+            
+            // Shuffle questions and take only first 10
+            shuffleArray(state.quizData);
+            state.quizData = state.quizData.slice(0, 10);
+            
+            // Reset state
+            state.currentQuestionIndex = 0;
+            state.score = 0;
+            state.correctAnswers = 0;
+            state.wrongAnswers = 0;
+            state.selectedOption = null;
+            state.userAnswers = [];
+            state.totalTime = 0;
+            
+            // Switch to quiz page
+            showPage('quiz');
+            
+            // Update user display
+            displayUserName.textContent = state.currentUser.name;
+            displayUserRollNo.textContent = state.currentUser.rollNo;
+            
+            // Start the first question
+            loadQuestion();
+            
+            // Update UI
+            totalQuestionsEl.textContent = state.quizData.length;
+            updateScoreDisplay();
+        }
+
+        // Shuffle array using Fisher-Yates algorithm
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Load current question
+        function loadQuestion() {
+            // Clear previous timer
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+            }
+            
+            const question = state.quizData[state.currentQuestionIndex];
+            
+            // Update question display
+            currentQuestionEl.textContent = state.currentQuestionIndex + 1;
+            questionTextEl.textContent = question.question;
+            
+            // Update category display
+            const categoryName = state.categories[state.quizSettings.category] || 'General Knowledge';
+            questionCategoryEl.textContent = `${categoryName} • ${state.quizSettings.difficulty.charAt(0).toUpperCase() + state.quizSettings.difficulty.slice(1)}`;
+            
+            // Clear options
+            optionsContainer.innerHTML = '';
+            
+            // Add options
+            const optionLetters = ['A', 'B', 'C', 'D'];
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.dataset.index = index;
+                
+                optionElement.innerHTML = `
+                    <div class="option-letter">${optionLetters[index]}</div>
+                    <div class="option-text">${option}</div>
+                `;
+                
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Reset selected option
+            state.selectedOption = null;
+            nextQuestionBtn.disabled = true;
+            
+            // Start timer
+            startTimer();
+            
+            // Update progress
+            updateProgress();
+        }
+
+        // Start timer for current question
+        function startTimer() {
+            // Set time based on difficulty
+            let timeLimit = 30; // Default for easy
+            if (state.quizSettings.difficulty === 'medium') timeLimit = 25;
+            if (state.quizSettings.difficulty === 'hard') timeLimit = 20;
+            
+            state.timeRemaining = timeLimit;
+            updateTimerDisplay();
+            
+            // Reset timer class
+            quizTimer.className = 'timer';
+            
+            // Start countdown
+            state.timerInterval = setInterval(() => {
+                state.timeRemaining--;
+                updateTimerDisplay();
+                
+                if (state.timeRemaining <= 0) {
+                    clearInterval(state.timerInterval);
+                    // Auto-submit if no answer selected
+                    if (state.selectedOption === null) {
+                        submitAnswer(-1); // -1 indicates no answer
+                    }
+                }
+                
+                // Add warning class when time is low
+                if (state.timeRemaining <= 10) {
+                    quizTimer.classList.add('warning');
+                }
+                
+                if (state.timeRemaining <= 5) {
+                    quizTimer.classList.add('danger');
+                }
+            }, 1000);
+        }
+
+        // Update timer display
+        function updateTimerDisplay() {
+            timeRemainingEl.textContent = `${state.timeRemaining}s`;
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const progress = ((state.currentQuestionIndex + 1) / state.quizData.length) * 100;
+            progressFill.style.width = `${progress}%`;
+            progressPercent.textContent = `${Math.round(progress)}%`;
+        }
+
+        // Select an option
+        function selectOption(optionIndex) {
+            // If already selected, do nothing
+            if (state.selectedOption !== null) return;
+            
+            // Remove selected class from all options
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked option
+            const selectedOption = document.querySelector(`.option[data-index="${optionIndex}"]`);
+            selectedOption.classList.add('selected');
+            
+            // Update state
+            state.selectedOption = optionIndex;
+            nextQuestionBtn.disabled = false;
+        }
+
+        // Submit answer and move to next question
+        function nextQuestion() {
+            if (state.selectedOption === null) return;
+            
+            submitAnswer(state.selectedOption);
+        }
+
+        // Submit answer
+        function submitAnswer(selectedIndex) {
+            // Clear timer
+            clearInterval(state.timerInterval);
+            
+            const question = state.quizData[state.currentQuestionIndex];
+            const isCorrect = selectedIndex === question.correct;
+            
+            // Add to total time
+            state.totalTime += (30 - state.timeRemaining);
+            
+            // Store user answer for review
+            state.userAnswers.push({
+                question: question.question,
+                userAnswer: selectedIndex,
+                correctAnswer: question.correct,
+                options: question.options,
+                explanation: question.explanation,
+                isCorrect: isCorrect,
+                timeTaken: 30 - state.timeRemaining
+            });
+            
+            // Update score
+            if (isCorrect) {
+                state.correctAnswers++;
+                state.score += 10;
+                
+                // Bonus for fast answers
+                if (state.timeRemaining > 20) state.score += 5;
+                else if (state.timeRemaining > 10) state.score += 3;
+            } else {
+                state.wrongAnswers++;
+            }
+            
+            // Update score display
+            updateScoreDisplay();
+            
+            // Show correct/wrong answer
+            highlightAnswer(selectedIndex, question.correct);
+            
+            // Wait a moment, then load next question or show results
+            setTimeout(() => {
+                state.currentQuestionIndex++;
+                
+                if (state.currentQuestionIndex < state.quizData.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1500);
+        }
+
+        // Highlight correct and wrong answers
+        function highlightAnswer(selectedIndex, correctIndex) {
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((option, index) => {
+                if (index === correctIndex) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex && index !== correctIndex) {
+                    option.classList.add('wrong');
+                }
+                
+                // Disable further clicks
+                option.style.pointerEvents = 'none';
+            });
+        }
+
+        // Update score display
+        function updateScoreDisplay() {
+            currentScoreEl.textContent = state.score;
+        }
+
+        // Show results page
+        function showResults() {
+            showPage('result');
+            
+            // Update user info on result page
+            resultUserName.textContent = state.currentUser.name;
+            resultUserRollNo.textContent = state.currentUser.rollNo;
+            
+            // Calculate percentage
+            const percentage = (state.correctAnswers / state.quizData.length) * 100;
+            
+            // Update result display
+            finalScoreEl.textContent = state.score;
+            finalCorrectEl.textContent = state.correctAnswers;
+            finalWrongEl.textContent = state.wrongAnswers;
+            timeTakenEl.textContent = `${state.totalTime}s`;
+            
+            // Determine pass/fail
+            let statusText, statusClass;
+            if (percentage >= 70) {
+                statusText = `Congratulations! You Passed (${Math.round(percentage)}%)`;
+                statusClass = 'pass';
+            } else {
+                statusText = `Try Again! You Failed (${Math.round(percentage)}%)`;
+                statusClass = 'fail';
+            }
+            
+            resultStatus.textContent = statusText;
+            resultStatus.className = `result-status ${statusClass}`;
+            
+            // Save user record
+            saveUserRecord();
+            
+            // Load review questions
+            loadReviewQuestions();
+        }
+
+        // Save user record
+        function saveUserRecord() {
+            const userRecord = {
+                name: state.currentUser.name,
+                rollNo: state.currentUser.rollNo,
+                category: state.quizSettings.category,
+                difficulty: state.quizSettings.difficulty,
+                score: state.score,
+                correctAnswers: state.correctAnswers,
+                totalQuestions: state.quizData.length,
+                timeTaken: state.totalTime,
+                date: new Date().toLocaleString()
+            };
+            
+            // Add to records
+            state.userRecords.push(userRecord);
+            
+            // Save to localStorage
+            saveToLocalStorage();
+            
+            // Update admin stats
+            updateAdminStats();
+        }
+
+        // Load review questions
+        function loadReviewQuestions() {
+            reviewQuestions.innerHTML = '';
+            
+            state.userAnswers.forEach((answer, index) => {
+                const reviewQuestion = document.createElement('div');
+                reviewQuestion.className = `review-question ${answer.isCorrect ? 'correct' : 'wrong'}`;
+                
+                const optionLetters = ['A', 'B', 'C', 'D'];
+                
+                reviewQuestion.innerHTML = `
+                    <h3 style="margin-bottom: 10px;">Question ${index + 1}: ${answer.question}</h3>
+                    <div style="margin-bottom: 15px;">
+                        ${answer.options.map((option, optIndex) => `
+                            <div style="padding: 8px 12px; margin-bottom: 5px; border-radius: 6px; 
+                                ${optIndex === answer.correctAnswer ? 'background: #dcfce7; border-left: 3px solid #4ade80;' : ''}
+                                ${optIndex === answer.userAnswer && !answer.isCorrect ? 'background: #fee2e2; border-left: 3px solid #f87171;' : ''}">
+                                <strong>${optionLetters[optIndex]}.</strong> ${option}
+                                ${optIndex === answer.correctAnswer ? ' <i class="fas fa-check" style="color: #4ade80;"></i>' : ''}
+                                ${optIndex === answer.userAnswer && !answer.isCorrect ? ' <i class="fas fa-times" style="color: #f87171;"></i>' : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="background: #f0f9ff; padding: 12px; border-radius: 6px; border-left: 3px solid #0ea5e9;">
+                        <strong><i class="fas fa-info-circle"></i> Explanation:</strong> ${answer.explanation || 'No explanation provided.'}
+                    </div>
+                    <div style="margin-top: 10px; font-size: 0.9rem; color: #6b7280;">
+                        <i class="fas fa-clock"></i> Time taken: ${answer.timeTaken}s
+                    </div>
+                `;
+                
+                reviewQuestions.appendChild(reviewQuestion);
+            });
+        }
+
+        // Toggle review section
+        function toggleReview() {
+            const isHidden = reviewQuestions.style.display === 'none' || reviewQuestions.style.display === '';
+            
+            if (isHidden) {
+                reviewQuestions.style.display = 'flex';
+                reviewToggle.innerHTML = `<i class="fas fa-eye-slash"></i> <span>Hide Answers</span> <i class="fas fa-chevron-up"></i>`;
+            } else {
+                reviewQuestions.style.display = 'none';
+                reviewToggle.innerHTML = `<i class="fas fa-eye"></i> <span>Review Your Answers</span> <i class="fas fa-chevron-down"></i>`;
+            }
+        }
+
+        // Restart quiz with same settings
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        // Go back to home page
+        function goToHome() {
+            showPage('home');
+        }
+
+        // Show admin login page
+        function showAdminLogin() {
+            showPage('adminLogin');
+        }
+
+        // Handle admin login
+        function handleAdminLogin() {
+            const username = adminUsernameInput.value.trim();
+            const password = adminPasswordInput.value.trim();
+            
+            if (username === state.adminCredentials.username && password === state.adminCredentials.password) {
+                adminLoginAlert.style.display = 'none';
+                
+                // Clear admin form
+                adminUsernameInput.value = '';
+                adminPasswordInput.value = '';
+                
+                // Show admin panel
+                showPage('adminPanel');
+                
+                // Load questions list
+                loadQuestionsList();
+                
+                // Load user records
+                loadUserRecordsTable();
+                
+                // Update admin stats
+                updateAdminStats();
+            } else {
+                adminLoginAlert.style.display = 'block';
+            }
+        }
+
+        // Logout admin
+        function logoutAdmin() {
+            showPage('home');
+        }
+
+        // Switch admin tabs
+        function switchTab(tabId) {
+            // Update active tab
+            tabs.forEach(tab => {
+                if (tab.getAttribute('data-tab') === tabId) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            // Show active tab content
+            tabContents.forEach(content => {
+                if (content.id === `${tabId}Tab`) {
+                    content.classList.add('active');
+                } else {
+                    content.classList.remove('active');
+                }
+            });
+        }
+
+        // Add new question
+        function addQuestion() {
+            const category = adminCategory.value;
+            const difficulty = adminDifficulty.value;
+            const question = adminQuestion.value.trim();
+            const option1 = adminOption1.value.trim();
+            const option2 = adminOption2.value.trim();
+            const option3 = adminOption3.value.trim();
+            const option4 = adminOption4.value.trim();
+            const correctAnswer = parseInt(adminCorrectAnswer.value);
+            const explanation = adminExplanation.value.trim();
+            
+            // Validate inputs
+            if (!question || !option1 || !option2 || !option3 || !option4) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+            
+            // Create question object
+            const newQuestion = {
+                question: question,
+                options: [option1, option2, option3, option4],
+                correct: correctAnswer,
+                explanation: explanation || 'No explanation provided.'
+            };
+            
+            // Initialize category if it doesn't exist
+            if (!state.quizQuestions[category]) {
+                state.quizQuestions[category] = {};
+            }
+            
+            // Initialize difficulty if it doesn't exist
+            if (!state.quizQuestions[category][difficulty]) {
+                state.quizQuestions[category][difficulty] = [];
+            }
+            
+            // Add question
+            state.quizQuestions[category][difficulty].push(newQuestion);
+            
+            // Save to localStorage
+            saveToLocalStorage();
+            
+            // Clear form
+            clearAdminForm();
+            
+            // Show success message
+            alert('Question added successfully!');
+            
+            // Reload questions list
+            loadQuestionsList();
+        }
+
+        // Clear admin form
+        function clearAdminForm() {
+            adminQuestion.value = '';
+            adminOption1.value = '';
+            adminOption2.value = '';
+            adminOption3.value = '';
+            adminOption4.value = '';
+            adminExplanation.value = '';
+            adminCorrectAnswer.value = '0';
+        }
+
+        // Load questions list
+        function loadQuestionsList() {
+            questionsListContainer.innerHTML = '';
+            
+            let questionCount = 0;
+            
+            // Loop through all categories and difficulties
+            for (const category in state.quizQuestions) {
+                for (const difficulty in state.quizQuestions[category]) {
+                    const questions = state.quizQuestions[category][difficulty];
+                    questionCount += questions.length;
+                    
+                    // Create section for this category/difficulty
+                    const section = document.createElement('div');
+                    section.className = 'mb-20';
+                    
+                    const categoryName = state.categories[category] || category;
+                    const difficultyName = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+                    
+                    section.innerHTML = `
+                        <h3 style="color: var(--primary); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-folder"></i> ${categoryName} - ${difficultyName}
+                            <span class="badge" style="background: var(--primary); color: white;">${questions.length} questions</span>
+                        </h3>
+                    `;
+                    
+                    // Add questions
+                    questions.forEach((q, index) => {
+                        const questionElement = document.createElement('div');
+                        questionElement.className = 'review-question';
+                        questionElement.style.marginBottom = '15px';
+                        
+                        questionElement.innerHTML = `
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                                <div>
+                                    <strong>Q${index + 1}:</strong> ${q.question}
+                                </div>
+                                <button class="btn btn-sm btn-warning" style="padding: 5px 10px; font-size: 0.8rem;" onclick="deleteQuestion('${category}', '${difficulty}', ${index})">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                                <div style="padding: 8px; border-radius: 6px; ${q.correct === 0 ? 'background: #dcfce7; border-left: 3px solid #4ade80;' : 'background: #f3f4f6;'}">
+                                    <strong>A.</strong> ${q.options[0]}
+                                </div>
+                                <div style="padding: 8px; border-radius: 6px; ${q.correct === 1 ? 'background: #dcfce7; border-left: 3px solid #4ade80;' : 'background: #f3f4f6;'}">
+                                    <strong>B.</strong> ${q.options[1]}
+                                </div>
+                                <div style="padding: 8px; border-radius: 6px; ${q.correct === 2 ? 'background: #dcfce7; border-left: 3px solid #4ade80;' : 'background: #f3f4f6;'}">
+                                    <strong>C.</strong> ${q.options[2]}
+                                </div>
+                                <div style="padding: 8px; border-radius: 6px; ${q.correct === 3 ? 'background: #dcfce7; border-left: 3px solid #4ade80;' : 'background: #f3f4f6;'}">
+                                    <strong>D.</strong> ${q.options[3]}
+                                </div>
+                            </div>
+                            ${q.explanation ? `<div style="background: #f0f9ff; padding: 8px; border-radius: 6px; font-size: 0.9rem;"><strong>Explanation:</strong> ${q.explanation}</div>` : ''}
+                        `;
+                        
+                        section.appendChild(questionElement);
+                    });
+                    
+                    questionsListContainer.appendChild(section);
+                }
+            }
+            
+            // Add total count
+            if (questionCount === 0) {
+                questionsListContainer.innerHTML = `
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No questions found. Add some questions using the "Create Quiz" tab.
+                    </div>
+                `;
+            }
+        }
+
+        // Delete question
+        function deleteQuestion(category, difficulty, index) {
+            if (confirm('Are you sure you want to delete this question?')) {
+                state.quizQuestions[category][difficulty].splice(index, 1);
+                saveToLocalStorage();
+                loadQuestionsList();
+            }
+        }
+
+        // Filter questions
+        function filterQuestions() {
+            const category = filterCategory.value;
+            const difficulty = filterDifficulty.value;
+            
+            questionsListContainer.innerHTML = '';
+            
+            let filteredQuestions = [];
+            
+            if (category === 'all' && difficulty === 'all') {
+                // Show all questions
+                loadQuestionsList();
+                return;
+            }
+            
+            // Filter questions
+            for (const cat in state.quizQuestions) {
+                if (category !== 'all' && cat !== category) continue;
+                
+                for (const diff in state.quizQuestions[cat]) {
+                    if (difficulty !== 'all' && diff !== difficulty) continue;
+                    
+                    filteredQuestions = filteredQuestions.concat(state.quizQuestions[cat][diff].map((q, i) => ({
+                        question: q,
+                        category: cat,
+                        difficulty: diff,
+                        index: i
+                    })));
+                }
+            }
+            
+            // Display filtered questions
+            if (filteredQuestions.length === 0) {
+                questionsListContainer.innerHTML = `
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No questions found matching the selected filters.
+                    </div>
+                `;
+                return;
+            }
+            
+            const section = document.createElement('div');
+            section.innerHTML = `
+                <h3 style="color: var(--primary); margin-bottom: 15px;">
+                    Filtered Questions (${filteredQuestions.length} found)
+                </h3>
+            `;
+            
+            filteredQuestions.forEach((item, i) => {
+                const q = item.question;
+                const categoryName = state.categories[item.category] || item.category;
+                const difficultyName = item.difficulty.charAt(0).toUpperCase() + item.difficulty.slice(1);
+                
+                const questionElement = document.createElement('div');
+                questionElement.className = 'review-question';
+                questionElement.style.marginBottom = '15px';
+                
+                questionElement.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                        <div>
+                            <strong>Q${i + 1}:</strong> ${q.question}
+                            <div style="font-size: 0.8rem; color: #6c757d; margin-top: 5px;">
+                                <i class="fas fa-folder"></i> ${categoryName} • <i class="fas fa-signal"></i> ${difficultyName}
+                            </div>
+                        </div>
+                        <button class="btn btn-sm btn-warning" style="padding: 5px 10px; font-size: 0.8rem;" onclick="deleteQuestion('${item.category}', '${item.difficulty}', ${item.index})">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                        <div style="padding: 8px; border-radius: 6px; ${q.correct === 0 ? 'background: #dcfce7; border-left: 3px solid #4ade80;' : 'background: #f3f4f6;'}">
+                            <strong>A.</strong> ${q.options[0]}
+                        </div>
+                        <div style="padding: 8px; border-radius: 6px; ${q.correct === 1 ? 'background: #dcfce7; border-left: 3px solid #4ade80;' : 'background: #f3f4f6;'}">
+                            <strong>B.</strong> ${q.options[1]}
+                        </div>
+                        <div style="padding: 8px; border-radius: 6px; ${q.correct === 2 ? 'background: #dcfce7; border-left: 3px solid #4ade80;' : 'background: #f3f4f6;'}">
+                            <strong>C.</strong> ${q.options[2]}
+                        </div>
+                        <div style="padding: 8px; border-radius: 6px; ${q.correct === 3 ? 'background: #dcfce7; border-left: 3px solid #4ade80;' : 'background: #f3f4f6;'}">
+                            <strong>D.</strong> ${q.options[3]}
+                        </div>
+                    </div>
+                    ${q.explanation ? `<div style="background: #f0f9ff; padding: 8px; border-radius: 6px; font-size: 0.9rem;"><strong>Explanation:</strong> ${q.explanation}</div>` : ''}
+                `;
+                
+                section.appendChild(questionElement);
+            });
+            
+            questionsListContainer.appendChild(section);
+        }
+
+        // Reset all questions to default
+        function resetQuestions() {
+            showConfirmation(
+                'Reset All Questions',
+                'Are you sure you want to reset all questions to default? This will delete all custom questions you have added.',
+                () => {
+                    initializeDefaultQuestions();
+                    state.quizQuestions = JSON.parse(localStorage.getItem('brainbuzz_questions'));
+                    loadQuestionsList();
+                    alert('All questions have been reset to default.');
+                }
+            );
+        }
+
+        // Load user records table
+        function loadUserRecordsTable() {
+            userRecordsTable.innerHTML = '';
+            
+            if (state.userRecords.length === 0) {
+                userRecordsTable.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 30px; color: #6c757d;">
+                            <i class="fas fa-info-circle"></i> No user records found.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Sort records by date (newest first)
+            const sortedRecords = [...state.userRecords].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedRecords.forEach((record, index) => {
+                const row = document.createElement('tr');
+                
+                // Calculate percentage
+                const percentage = (record.correctAnswers / record.totalQuestions) * 100;
+                let passBadge = '';
+                if (percentage >= 70) {
+                    passBadge = '<span class="badge badge-success">Pass</span>';
+                } else {
+                    passBadge = '<span class="badge badge-warning">Fail</span>';
+                }
+                
+                row.innerHTML = `
+                    <td>${record.name}</td>
+                    <td>${record.rollNo}</td>
+                    <td>${state.categories[record.category] || record.category}</td>
+                    <td>${record.difficulty.charAt(0).toUpperCase() + record.difficulty.slice(1)}</td>
+                    <td><strong>${record.score}</strong> ${passBadge}</td>
+                    <td>${record.correctAnswers}/${record.totalQuestions}</td>
+                    <td>${record.timeTaken}s</td>
+                    <td>${record.date}</td>
+                    <td>
+                        <button class="btn btn-sm" style="padding: 5px 10px; font-size: 0.8rem;" onclick="deleteRecord(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                
+                userRecordsTable.appendChild(row);
+            });
+        }
+
+        // Delete user record
+        function deleteRecord(index) {
+            showConfirmation(
+                'Delete Record',
+                'Are you sure you want to delete this user record?',
+                () => {
+                    state.userRecords.splice(index, 1);
+                    saveToLocalStorage();
+                    loadUserRecordsTable();
+                    updateAdminStats();
+                }
+            );
+        }
+
+        // Update admin statistics
+        function updateAdminStats() {
+            // Calculate unique users
+            const uniqueUsers = new Set(state.userRecords.map(record => record.rollNo));
+            totalUsersStat.textContent = uniqueUsers.size;
+            
+            // Calculate total quizzes
+            totalQuizzesStat.textContent = state.userRecords.length;
+            
+            // Calculate average score
+            let totalScore = 0;
+            let maxScore = 0;
+            
+            state.userRecords.forEach(record => {
+                totalScore += record.score;
+                if (record.score > maxScore) {
+                    maxScore = record.score;
+                }
+            });
+            
+            const avgScore = state.userRecords.length > 0 ? Math.round(totalScore / state.userRecords.length) : 0;
+            avgScoreStat.textContent = avgScore;
+            topScoreStat.textContent = maxScore;
+        }
+
+        // Export records
+        function exportRecords() {
+            if (state.userRecords.length === 0) {
+                alert('No records to export.');
+                return;
+            }
+            
+            // Convert to CSV
+            const headers = ['Name', 'Roll No', 'Category', 'Difficulty', 'Score', 'Correct Answers', 'Total Questions', 'Time Taken', 'Date'];
+            const csvData = state.userRecords.map(record => [
+                `"${record.name}"`,
+                `"${record.rollNo}"`,
+                `"${state.categories[record.category] || record.category}"`,
+                `"${record.difficulty}"`,
+                record.score,
+                record.correctAnswers,
+                record.totalQuestions,
+                record.timeTaken,
+                `"${record.date}"`
+            ]);
+            
+            const csvContent = [headers.join(','), ...csvData.map(row => row.join(','))].join('\n');
+            
+            // Create download link
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `user_records_${new Date().toISOString().slice(0, 10)}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Clear all records
+        function clearRecords() {
+            showConfirmation(
+                'Clear All Records',
+                'Are you sure you want to clear all user records? This action cannot be undone.',
+                () => {
+                    state.userRecords = [];
+                    saveToLocalStorage();
+                    loadUserRecordsTable();
+                    updateAdminStats();
+                    alert('All user records have been cleared.');
+                }
+            );
+        }
+
+        // Show confirmation modal
+        function showConfirmation(title, message, action) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            pendingAction = action;
+            confirmationModal.classList.remove('hidden');
+        }
+
+        // Execute pending action
+        function executePendingAction() {
+            if (pendingAction) {
+                pendingAction();
+            }
+            confirmationModal.classList.add('hidden');
+            pendingAction = null;
+        }
+
+        // Handle exit button
+        function handleExit() {
+            showConfirmation(
+                'Exit Quiz',
+                'Are you sure you want to exit? Your current progress will be lost.',
+                () => {
+                    goToHome();
+                }
+            );
+        }
+
+        // Initialize the app when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
